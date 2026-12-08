@@ -20,6 +20,7 @@
 
                 {{-- DROPDOWN BULAN --}}
                 <form method="GET">
+                    <input type="hidden" name="view" value="{{ $view }}">
                     <select
                         name="month"
                         onchange="this.form.submit()"
@@ -28,7 +29,7 @@
                             <option
                             value="{{ $date->year . '-' . str_pad($m, 2, '0', STR_PAD_LEFT) }}"
                             {{ $date->month == $m ? 'selected' : '' }}>
-                            {{ \Carbon\Carbon::create()->month($m)->format('F') }}
+                            {{ $date->copy()->month($m)->format('F') }}
                             </option>
                             @endfor
                     </select>
@@ -77,7 +78,7 @@
         'view' => 'week'
     ]) }}"
                             class="px-4 py-2 rounded-full text-xs font-semibold
-        {{ request('view') == 'week'
+        {{ $view === 'week'
             ? 'bg-[#2D3E8B] text-white'
             : 'text-gray-500' }}">
                             Week
@@ -88,7 +89,7 @@
         'view' => 'month'
     ]) }}"
                             class="px-4 py-2 rounded-full text-xs font-semibold
-        {{ request('view','month') == 'month'
+        {{ $view === 'month'
             ? 'bg-[#2D3E8B] text-white'
             : 'text-gray-500' }}">
                             Month
@@ -99,7 +100,7 @@
                 </div>
 
                 <div id="monthView"
-                    class="{{ request('view','month') == 'month' ? '' : 'hidden' }}">
+                    class="{{ $view === 'month' ? '' : 'hidden' }}">
 
                     {{-- HEADER HARI --}}
                     <div class="grid grid-cols-7 border border-gray-100 border-b-0 rounded-t-2xl overflow-hidden">
@@ -170,18 +171,9 @@
                 {{-- WEEK VIEW --}}
 
                 <div id="weekView"
-                    class="{{ request('view') == 'week' ? '' : 'hidden' }}">
+                    class="{{ $view === 'week' ? '' : 'hidden' }}">
 
-                    @php
-                    $currentWeek = request('week', 1);
 
-                    $startWeek = $date->copy()
-                    ->startOfMonth()
-                    ->addWeeks($currentWeek - 1)
-                    ->startOfWeek();
-
-                    $endWeek = $startWeek->copy()->endOfWeek();
-                    @endphp
 
 
                     <div class="flex items-center justify-between mt-8 mb-6">
@@ -214,7 +206,7 @@
                         <a href="{{ route('calendar', [
         'month' => $date->format('Y-m'),
         'view' => 'week',
-        'week' => min(5, $currentWeek + 1)
+        'week' => min($weekCount, $currentWeek + 1)
     ]) }}"
                             class="w-10 h-10 rounded-full border flex items-center justify-center">
 

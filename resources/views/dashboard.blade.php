@@ -103,15 +103,18 @@
 
             @endif
 
-            <script>
+            <script src="{{ asset('js/task-text.js') }}"></script>
+<script>
                 document.getElementById('dashboardSearch')
-                    .addEventListener('keyup', async function() {
+                    ?.addEventListener('input', async function() {
 
                         let keyword = this.value;
 
                         let response = await fetch(
-                            `/tasks/search?search=${keyword}`
+                            `/tasks/search?${new URLSearchParams({ search: keyword })}`
                         );
+
+                        if (!response.ok || keyword !== this.value) return;
 
                         let tasks = await response.json();
 
@@ -160,7 +163,7 @@
                     <td class="py-6 pl-4">
 
                         <a
-                            href="/tasks/detail/${task.id}"
+                            href="/tasks/detail/${encodeURIComponent(task.id)}"
 
                             class="
                             text-sm
@@ -169,22 +172,22 @@
                             hover:text-primary
                             hover:underline">
 
-                            ${task.task_name}
+                            ${taskText(task.task_name)}
 
                         </a>
 
                     </td>
 
                     <td class="py-6 text-sm text-gray-500">
-                        ${task.course}
+                        ${taskText(task.course)}
                     </td>
 
                     <td class="py-6 text-sm text-gray-500">
-                        ${task.due_date}
+                        ${taskText(task.due_date)}
                     </td>
 
                     <td class="py-6 text-sm text-gray-500">
-                        ${task.time ?? '23:59'}
+                        ${taskText(task.time ?? '23:59')}
                     </td>
 
                     <td class="py-6 text-right">
@@ -197,7 +200,7 @@
                             text-[10px]
                             font-bold">
 
-                            ${task.status}
+                            ${taskText(task.status)}
 
                         </span>
 
@@ -226,9 +229,9 @@
     </main>
 </div>
 <!-- MODAL OVERLAY -->
-<div id="taskModal" class="fixed inset-0 hidden items-center justify-center bg-black/60 z-50">
+<div id="taskModal" class="fixed inset-0 {{ $errors->any() ? 'flex' : 'hidden' }} items-center justify-center bg-black/60 z-50">
 
-    <div class="bg-white w-full max-w-3xl rounded-[32px] p-10 shadow-2xl relative">
+    <div class="bg-white w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[32px] p-10 shadow-2xl relative">
 
         <!-- CLOSE -->
         <button onclick="closeModal()" class="absolute top-5 right-6 text-gray-500 text-xl">
@@ -242,41 +245,7 @@
         <form action="{{ route('tasks.store') }}" method="POST" class="space-y-5">
             @csrf
 
-            <input type="text" name="task_name" placeholder="Task Name"
-                class="w-full border rounded-xl px-4 py-3 text-sm">
-
-            <div class="grid grid-cols-2 gap-4">
-                <input type="date" name="due_date"
-                    class="border rounded-xl px-4 py-3 text-sm">
-
-                <select name="priority" class="border rounded-xl px-4 py-3 text-sm">
-                    <option value="">Priority</option>
-                    <option>High</option>
-                    <option>Medium</option>
-                    <option>Low</option>
-                </select>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4">
-                <input type="time" name="time"
-                    class="border rounded-xl px-4 py-3 text-sm">
-
-                <select name="status" class="border rounded-xl px-4 py-3 text-sm">
-                    <option value="">Status</option>
-                    <option>Not Started</option>
-                    <option>In Progress</option>
-                    <option>Done</option>
-                </select>
-            </div>
-
-            <textarea name="description" placeholder="Description"
-                class="w-full border rounded-xl px-4 py-7 text-sm"></textarea>
-
-            <textarea name="notes" placeholder="Notes"
-                class="w-full border rounded-xl px-4 py-3 text-sm"></textarea>
-
-            <textarea name="URL Link" placeholder="URL Link"
-                class="w-full border rounded-xl px-4 py-2 text-sm"></textarea>
+            @include('tasks.fields')
 
             <div class="flex justify-end gap-4 pt-5">
 

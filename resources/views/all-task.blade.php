@@ -95,10 +95,10 @@
 <!-- MODAL -->
 <div
     id="taskModal"
-    class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
+    class="fixed inset-0 bg-black/40 {{ $errors->any() ? 'flex' : 'hidden' }} items-center justify-center z-50">
 
     <!-- MODAL BOX -->
-    <div class="bg-white w-full max-w-3xl rounded-[40px] p-10 relative shadow-2xl">
+    <div class="bg-white w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[40px] p-10 relative shadow-2xl">
 
         <!-- CLOSE BUTTON -->
         <button
@@ -118,41 +118,7 @@
         <form action="{{ route('tasks.store') }}" method="POST" class="space-y-5">
             @csrf
 
-            <input type="text" name="task_name" placeholder="Task Name"
-                class="w-full border rounded-xl px-4 py-3 text-sm">
-
-            <div class="grid grid-cols-2 gap-4">
-                <input type="date" name="due_date"
-                    class="border rounded-xl px-4 py-3 text-sm">
-
-                <select name="priority" class="border rounded-xl px-4 py-3 text-sm">
-                    <option value="">Priority</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                </select>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4">
-                <input type="time" name="time"
-                    class="border rounded-xl px-4 py-3 text-sm">
-
-                <select name="status" class="border rounded-xl px-4 py-3 text-sm">
-                    <option value="">Status</option>
-                    <option value="Not Started">Not Started</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Done">Done</option>
-                </select>
-            </div>
-
-            <textarea name="description" placeholder="Description"
-                class="w-full border rounded-xl px-4 py-7 text-sm"></textarea>
-
-            <textarea name="notes" placeholder="Notes"
-                class="w-full border rounded-xl px-4 py-3 text-sm"></textarea>
-
-            <textarea name="url_link" placeholder="URL Link"
-                class="w-full border rounded-xl px-4 py-2 text-sm"></textarea>
+            @include('tasks.fields')
 
             <div class="flex justify-end gap-4 pt-5">
 
@@ -175,6 +141,7 @@
 </div>
 
 <!-- SCRIPT -->
+<script src="{{ asset('js/task-text.js') }}"></script>
 <script>
     function openModal() {
 
@@ -201,13 +168,15 @@
     }
 
     document.getElementById('searchInput')
-        .addEventListener('keyup', async function() {
+        ?.addEventListener('input', async function() {
 
             let keyword = this.value;
 
             let response = await fetch(
-                `/tasks/search?search=${keyword}`
+                `/tasks/search?${new URLSearchParams({ search: keyword })}`
             );
+
+            if (!response.ok || keyword !== this.value) return;
 
             let tasks = await response.json();
 
@@ -269,7 +238,7 @@
 
                 <td class="py-6 pl-4">
 
-                    <a href="/tasks/detail/${task.id}"
+                    <a href="/tasks/detail/${encodeURIComponent(task.id)}"
 
                         class="
                         text-sm
@@ -278,7 +247,7 @@
                         hover:text-primary
                         hover:underline">
 
-                        ${task.task_name}
+                        ${taskText(task.task_name)}
 
                     </a>
 
@@ -289,7 +258,7 @@
                     text-sm
                     text-gray-500">
 
-                    ${task.course}
+                    ${taskText(task.course)}
 
                 </td>
 
@@ -298,7 +267,7 @@
                     text-sm
                     text-gray-500">
 
-                    ${task.due_date}
+                    ${taskText(task.due_date)}
 
                 </td>
 
@@ -307,7 +276,7 @@
                     text-sm
                     text-gray-500">
 
-                    ${task.time ?? '23:59'}
+                    ${taskText(task.time ?? '23:59')}
 
                 </td>
 
@@ -323,7 +292,7 @@
                         text-[10px]
                         font-bold">
 
-                        ${task.status}
+                        ${taskText(task.status)}
 
                     </span>
 

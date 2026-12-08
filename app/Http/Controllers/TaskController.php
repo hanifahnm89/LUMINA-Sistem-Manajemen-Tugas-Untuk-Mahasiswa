@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Task;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TaskController extends Controller
 {
@@ -50,25 +51,20 @@ class TaskController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'task_name' => 'required|string',
-            'due_date' => 'required|date',
-            'priority' => 'required',
-            'time' => 'required',
-            'status' => 'required',
-            'description' => 'nullable|string',
-            'notes' => 'nullable|string',
-            'url_link' => 'nullable|url',
+        $data = $request->validate([
+            'task_name' => 'required|string|max:255',
+            'course' => 'nullable|string|max:255',
+            'due_date' => 'required|date_format:Y-m-d',
+            'priority' => ['required', Rule::in(['Low', 'Medium', 'High'])],
+            'time' => 'required|date_format:H:i',
+            'status' => ['required', Rule::in(['Not Started', 'In Progress', 'Done'])],
+            'description' => 'nullable|string|max:10000',
+            'notes' => 'nullable|string|max:10000',
+            'url_link' => 'nullable|url:http,https|max:2048',
         ]);
 
-        Task::create([
-            'user_id' => session('user')['id'],
-            'task_name' => $request->task_name,
-            'course' => $request->course,
-            'due_date' => $request->due_date,
-            'time' => $request->time,
-            'status' => $request->status ?? 'Not Started',
-        ]);
+        Task::create($data + ['user_id' => session('user')['id']]);
+
         return redirect()
             ->route('all-task')
             ->with('success', 'Tugas berhasil ditambahkan!');
